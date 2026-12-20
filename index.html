@@ -152,6 +152,9 @@
     display:flex; align-items:center; justify-content:center; height:13vh;
   }
   .badge-card img{ max-width:100%; max-height:100%; object-fit:contain; }
+
+  /* ----- Seasonal slides (shown automatically by date) ----- */
+  .season-emoji{ font-size:3vw; margin-bottom:2vh; letter-spacing:.6em; }
 </style>
 </head>
 <body>
@@ -163,6 +166,26 @@
     <div class="clock-block">
       <div class="clock" id="clock">--:--</div>
       <div class="date" id="date">-- ------ ----</div>
+    </div>
+  </div>
+
+  <!-- SEASONAL: CHRISTMAS (shown 1-31 Dec) -->
+  <div class="slide season" data-slide="xmas" data-season="xmas">
+    <div class="welcome-inner">
+      <div class="season-emoji">&#127876; &#10024; &#127873;</div>
+      <div class="eyebrow">Season&rsquo;s Greetings</div>
+      <div class="headline">Merry Christmas</div>
+      <div class="sub">Thank you for your support this year. Wishing you and your family a happy and peaceful Christmas &mdash; from everyone at Computer Links.</div>
+    </div>
+  </div>
+
+  <!-- SEASONAL: NEW YEAR (shown 1-14 Jan) -->
+  <div class="slide season" data-slide="newyear" data-season="newyear">
+    <div class="welcome-inner">
+      <div class="season-emoji">&#127878; &#10024; &#127881;</div>
+      <div class="eyebrow">Welcome to <span class="season-year">the new year</span></div>
+      <div class="headline">Happy New Year</div>
+      <div class="sub">Wishing you a safe, healthy and successful <span class="season-year">new year</span> &mdash; from everyone at Computer Links.</div>
     </div>
   </div>
 
@@ -320,6 +343,18 @@
   }
   tick();
   setInterval(tick, 1000 * 15);
+
+  // ---- Seasonal slides: Christmas 1-31 Dec, New Year 1-14 Jan; otherwise removed ----
+  (function(){
+    const now = new Date(), m = now.getMonth(), d = now.getDate();
+    const season = (m === 11) ? 'xmas' : (m === 0 && d <= 14) ? 'newyear' : null;
+    const year = (m === 11) ? now.getFullYear() + 1 : now.getFullYear();
+    document.querySelectorAll('.slide.season').forEach(s => { if (s.dataset.season !== season) s.remove(); });
+    document.querySelectorAll('.season-year').forEach(e => e.textContent = year);
+    const first = document.querySelector('.slide');
+    document.querySelectorAll('.slide.active').forEach(s => s.classList.remove('active'));
+    if (first) first.classList.add('active');
+  })();
 
   // ---- Slide rotation ----
   // Change DWELL_MS to control how long each slide stays on screen.
